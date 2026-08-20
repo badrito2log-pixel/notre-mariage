@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>Notre mariage — Votre invitation</title>
+<meta name="description" content="Invitation de mariage digitale — accédez à votre invitation personnelle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<script src="assets/js/qrcode.min.js"></script>
+<script src="js/i18n.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/animations.css">
+<link rel="stylesheet" href="css/invitation.css">
+</head>
+<body class="invitation-body">
+
+<div class="scroll-progress" id="scrollProgress"></div>
+<div class="lang-switcher" id="langSwitcher">
+  <button class="lang-btn" data-lang="fr">FR</button>
+  <button class="lang-btn" data-lang="en">EN</button>
+  <button class="lang-btn" data-lang="so">SO</button>
+</div>
+<div class="sparks" id="sparks"></div>
+
+<!-- ================= 1. PORTE D'ENTRÉE ================= -->
+<div class="landing-stage" id="landingStage">
+  <div class="landing-photo gate-photo visible" id="gatePhoto"></div>
+  <div class="landing-photo auth-photo" id="authPhoto"></div>
+  <div class="ambient-blob b1"></div>
+  <div class="ambient-blob b2"></div>
+  <div class="ambient-blob b3"></div>
+
+  <div class="landing-gate" id="landingGate">
+    <div class="gate-initials" data-initials>B &amp; S</div>
+    <div class="gate-welcome" data-i18n="gate_welcome">Bienvenue</div>
+    <h1 class="gate-title" data-i18n="gate_title">Vous êtes cordialement invité(e).</h1>
+    <button class="btn btn-primary gate-open-btn" id="openInvitationBtn" data-i18n="gate_open_btn">OUVRIR MON INVITATION</button>
+  </div>
+
+  <div class="auth-panel" id="authPanel">
+    <div class="auth-mono">✦</div>
+    <h1 data-i18n="auth_title">Votre invitation personnelle</h1>
+    <p class="lede" data-i18n="auth_lede">Veuillez renseigner les informations indiquées sur votre invitation.</p>
+    <div class="card">
+      <div class="auth-error" id="authError"></div>
+      <form id="authForm">
+        <div class="field">
+          <label for="authFirstName" data-i18n="label_firstname">Prénom</label>
+          <input type="text" id="authFirstName" name="authFirstName" placeholder="Ahmed" data-i18n-placeholder="label_firstname" autocomplete="given-name" required>
+        </div>
+        <div class="field">
+          <label for="authLastName" data-i18n="label_lastname">Nom</label>
+          <input type="text" id="authLastName" name="authLastName" placeholder="Dupont" data-i18n-placeholder="label_lastname" autocomplete="family-name" required>
+        </div>
+        <div class="field">
+          <label for="authCode" data-i18n="label_code">Code secret</label>
+          <input type="text" id="authCode" name="authCode" placeholder="WED-8392" autocomplete="off" required>
+          <p class="field-hint" data-i18n="code_hint">Ce code figure sur le message que vous avez reçu.</p>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn" data-i18n="auth_submit">ACCÉDER À MON INVITATION</button>
+      </form>
+    </div>
+    <button class="auth-back" id="authBackBtn" data-i18n="auth_back">← Retour</button>
+  </div>
+</div>
+
+<!-- ================= 2. ECRAN D'OUVERTURE (ENVELOPPE) ================= -->
+<div id="envelopeScreen" style="display:none;">
+  <div class="ambient-blob b1"></div>
+  <div class="ambient-blob b3"></div>
+  <div class="env-glow"></div>
+  <div class="env-brand">Notre <em>mariage</em></div>
+  <div class="env-big-initials" id="envInitials">B &amp; S</div>
+  <div class="envelope-stage" id="envelopeStage">
+    <div class="env-ribbon"></div>
+    <div class="env-back"></div>
+    <div class="env-flap"></div>
+    <div class="env-seal">AI</div>
+  </div>
+  <div class="env-hint">Touchez l'enveloppe pour l'ouvrir</div>
+</div>
+
+<!-- ================= 3. L'INVITATION (après authentification) ================= -->
+<button class="floating-nav" id="musicToggle" aria-label="Musique" style="display:none;">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+</button>
+<audio id="bgMusic" loop></audio>
+
+<main id="mainExperience">
+  <div class="main-ambient">
+    <div class="ambient-blob b1"></div>
+    <div class="ambient-blob b2"></div>
+  </div>
+
+  <!-- ---- Photo + prénoms ---- -->
+  <section class="g-photo reveal-on-scroll">
+    <div class="photo-visual" id="photoVisual">
+      <div class="photo-parallax" id="photoParallax">
+        <img id="couplePhoto" src="assets/images/couple.jpg" alt=""
+             onerror="this.style.display='none'; document.getElementById('photoVisual').classList.add('no-photo');">
+      </div>
+      <div class="photo-placeholder-label">Ajoutez votre photo dans<br><code>assets/images/couple.jpg</code></div>
+      <div class="photo-sparks" id="photoSparks"></div>
+      <div class="photo-scroll-cue">
+        <span data-i18n="scroll_cue">Faites défiler</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </div>
+    <div class="photo-caption">
+      <h1 class="card-names"><span id="cardPartner1">Ahmed</span> &amp; <span id="cardPartner2">Sarah</span></h1>
+      <div class="card-divider-line"></div>
+      <p class="card-tagline" data-i18n="card_tagline">vous invitent à célébrer leur mariage</p>
+    </div>
+  </section>
+
+  <!-- ---- Compte à rebours ---- -->
+  <section class="g-countdown reveal-on-scroll">
+    <div class="countdown-eyebrow" data-i18n="countdown_eyebrow">Le grand jour approche</div>
+    <div class="flip-countdown">
+      <div class="flip-unit"><div class="flip-digits" id="cdDays">000</div><span class="flip-label" data-i18n="cd_days">Jours</span></div>
+      <div class="flip-unit"><div class="flip-digits" id="cdHours">00</div><span class="flip-label" data-i18n="cd_hours">Heures</span></div>
+      <div class="flip-unit"><div class="flip-digits" id="cdMinutes">00</div><span class="flip-label" data-i18n="cd_minutes">Minutes</span></div>
+      <div class="flip-unit"><div class="flip-digits" id="cdSeconds">00</div><span class="flip-label" data-i18n="cd_seconds">Secondes</span></div>
+    </div>
+  </section>
+
+  <!-- ---- Détails du mariage ---- -->
+  <section class="g-details reveal-on-scroll">
+    <svg class="floral-corner tl" viewBox="0 0 150 150" fill="none">
+      <path d="M4 4 C 30 6, 55 18, 62 42 C 66 58, 58 70, 44 66" stroke="#7C8873" stroke-width="1.3" stroke-linecap="round"/>
+      <ellipse cx="18" cy="16" rx="6" ry="3.4" fill="#7C8873" opacity=".5" transform="rotate(-30 18 16)"/>
+      <ellipse cx="30" cy="10" rx="6" ry="3.2" fill="#A3814C" opacity=".4" transform="rotate(-10 30 10)"/>
+      <ellipse cx="42" cy="24" rx="5.5" ry="3" fill="#7C8873" opacity=".5" transform="rotate(25 42 24)"/>
+    </svg>
+    <svg class="floral-corner tr" viewBox="0 0 150 150" fill="none">
+      <path d="M4 4 C 30 6, 55 18, 62 42 C 66 58, 58 70, 44 66" stroke="#7C8873" stroke-width="1.3" stroke-linecap="round"/>
+      <ellipse cx="18" cy="16" rx="6" ry="3.4" fill="#7C8873" opacity=".5" transform="rotate(-30 18 16)"/>
+      <ellipse cx="30" cy="10" rx="6" ry="3.2" fill="#A3814C" opacity=".4" transform="rotate(-10 30 10)"/>
+      <ellipse cx="42" cy="24" rx="5.5" ry="3" fill="#7C8873" opacity=".5" transform="rotate(25 42 24)"/>
+    </svg>
+    <svg class="floral-corner bl" viewBox="0 0 150 150" fill="none">
+      <path d="M4 4 C 30 6, 55 18, 62 42 C 66 58, 58 70, 44 66" stroke="#7C8873" stroke-width="1.3" stroke-linecap="round"/>
+      <ellipse cx="18" cy="16" rx="6" ry="3.4" fill="#7C8873" opacity=".5" transform="rotate(-30 18 16)"/>
+      <ellipse cx="30" cy="10" rx="6" ry="3.2" fill="#A3814C" opacity=".4" transform="rotate(-10 30 10)"/>
+    </svg>
+    <svg class="floral-corner br" viewBox="0 0 150 150" fill="none">
+      <path d="M4 4 C 30 6, 55 18, 62 42 C 66 58, 58 70, 44 66" stroke="#7C8873" stroke-width="1.3" stroke-linecap="round"/>
+      <ellipse cx="18" cy="16" rx="6" ry="3.4" fill="#7C8873" opacity=".5" transform="rotate(-30 18 16)"/>
+      <ellipse cx="30" cy="10" rx="6" ry="3.2" fill="#A3814C" opacity=".4" transform="rotate(-10 30 10)"/>
+    </svg>
+
+    <div class="details-eyebrow" data-i18n="details_eyebrow">En la célébration de leur</div>
+    <div class="details-title" data-i18n="details_title">Mariage</div>
+
+    <div class="card-date-row">
+      <span class="card-date-hairline"></span>
+      <div>
+        <div class="card-date-month" id="cardDateMonth">OCTOBRE</div>
+        <div class="card-date-day" id="cardDateDay">24</div>
+        <div class="card-date-year" id="cardDateYear">2026</div>
+      </div>
+      <span class="card-date-hairline"></span>
+    </div>
+    <div class="card-day-label" id="cardDayLabel">SAMEDI</div>
+
+    <div class="details-venue">
+      <span class="details-venue-name" id="detailsVenueName">Domaine des Vignes Blanches</span>
+      <span class="details-venue-address" id="detailsVenueAddress">12 route de Chevreuse, 78460 Chevreuse</span>
+    </div>
+    <div class="details-reception" data-i18n="details_reception">Réception à suivre</div>
+
+    <svg class="rings-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4">
+      <circle cx="15" cy="24" r="9"/><circle cx="25" cy="24" r="9"/>
+    </svg>
+  </section>
+
+  <!-- ---- Pass / QR — toujours visible, dans le flux normal ---- -->
+  <section class="g-pass reveal-on-scroll">
+    <div class="pass-sparks" id="passSparks"></div>
+    <div class="pass-eyebrow" data-i18n="pass_eyebrow">Votre entrée</div>
+    <div class="pass-title" data-i18n="pass_title">Mon pass</div>
+    <div class="pass-card">
+      <span id="passName">—</span>
+      <span id="passCount">—</span>
+      <div class="qr-frame"><div id="qrTarget"></div></div>
+      <p class="pass-note" data-i18n="pass_note">QR code unique et personnel — présentez-le à votre arrivée.</p>
+    </div>
+  </section>
+
+  <!-- ---- Message personnel + actions ---- -->
+  <section class="g-personal reveal-on-scroll">
+    <div class="details-personal-greet" id="greetName">Cher(e) Invité,</div>
+    <p class="details-personal-msg" id="personalMessage"></p>
+    <div class="details-actions">
+      <button class="btn btn-ghost" id="shareBtn" data-i18n="share_btn">Partager mon invitation</button>
+      <button id="logoutBtn" data-i18n="logout_btn">Ce n'est pas vous ? Revenir en arrière</button>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/database.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/guest.js"></script>
+</body>
+</html>

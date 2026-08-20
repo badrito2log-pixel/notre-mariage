@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>Administration — Notre mariage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600&family=Spectral:ital,wght@0,400;0,500;0,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/animations.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<div class="admin-mobile-topbar">
+  <span class="admin-logo">Notre <em>Mariage</em></span>
+  <button class="admin-burger" id="adminBurger"><span></span><span></span><span></span></button>
+</div>
+
+<div class="admin-app">
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="admin-logo">Notre <em>Mariage</em></div>
+    <div class="admin-tag">Administration</div>
+    <nav class="admin-nav">
+      <button class="admin-nav-item active" data-panel="overview">Vue d'ensemble</button>
+      <button class="admin-nav-item" data-panel="guests">Gestion des invités</button>
+      <button class="admin-nav-item" data-panel="checkin">Historique check-in</button>
+      <button class="admin-nav-item" data-panel="settings">Paramètres du mariage</button>
+    </nav>
+    <div class="admin-sidebar-foot">
+      <a href="checkin.html" target="_blank">→ Ouvrir la page check-in</a>
+    </div>
+  </aside>
+
+  <div class="admin-content">
+
+    <!-- ================= VUE D'ENSEMBLE ================= -->
+    <section class="admin-panel active" id="panel-overview">
+      <div class="admin-head">
+        <div><h1>Vue d'ensemble</h1><p>L'état de vos invitations en un coup d'œil.</p></div>
+      </div>
+      <div class="settings-note" id="storageWarning">Vérification du mode de stockage…</div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Invités</div></div>
+        <div class="stat-card"><div class="stat-num" id="statConfirmed">0</div><div class="stat-label">Confirmés</div></div>
+        <div class="stat-card"><div class="stat-num" id="statPresent">0</div><div class="stat-label">Présents</div></div>
+        <div class="stat-card"><div class="stat-num" id="statPending">0</div><div class="stat-label">En attente</div></div>
+      </div>
+      <div class="progress-card">
+        <div class="progress-head"><span style="font-weight:500;">Taux de présence</span><span id="progressLabel" style="color:var(--ink-faint);">0 / 0</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressBarFill" style="width:0%;"></div></div>
+      </div>
+      <div class="card">
+        <h3>Lien de la porte d'entrée</h3>
+        <p style="font-size:.85rem;">Envoyez ce lien de base à vos invités, ou copiez le lien personnalisé de chacun depuis l'onglet « Gestion des invités ».</p>
+        <p style="margin-top:14px; font-family:'Fraunces',serif; font-style:italic; color:var(--gold);" id="baseLinkDisplay">index.html</p>
+      </div>
+    </section>
+
+    <!-- ================= INVITÉS ================= -->
+    <section class="admin-panel" id="panel-guests">
+      <div class="admin-head">
+        <div><h1>Gestion des invités</h1><p>Ajoutez, modifiez et suivez chaque invitation individuellement.</p></div>
+        <button class="btn btn-ghost" id="exportCsvBtn">Exporter en CSV</button>
+      </div>
+
+      <div class="card" id="guestFormCard">
+        <h3 id="guestFormTitle">Ajouter un invité</h3>
+        <form id="guestForm">
+          <div class="field-row">
+            <div class="field"><label>Prénom</label><input type="text" name="firstName" placeholder="Ahmed" required></div>
+            <div class="field"><label>Nom</label><input type="text" name="lastName" placeholder="Dupont" required></div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>Groupe</label>
+              <select name="group">
+                <option>Famille</option><option>Amis</option><option>Collègues</option>
+                <option>VIP</option><option>Témoins</option><option>Enfants</option><option>Prestataires</option>
+              </select>
+            </div>
+            <div class="field"><label>Nombre de personnes</label><input type="number" name="numberOfGuests" min="1" value="1"></div>
+            <div class="field">
+              <label>Statut</label>
+              <select name="status"><option value="pending">En attente</option><option value="confirmed">Confirmé</option><option value="declined">Refusé</option></select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Email <span style="font-weight:400; color:var(--ink-faint);">(facultatif)</span></label><input type="email" name="email" placeholder="ahmed@email.com"></div>
+            <div class="field"><label>Téléphone <span style="font-weight:400; color:var(--ink-faint);">(facultatif)</span></label><input type="text" name="phone" placeholder="06 12 34 56 78"></div>
+          </div>
+          <div class="field">
+            <label>Code secret</label>
+            <div style="display:flex; gap:10px;">
+              <input type="text" name="secretCode" placeholder="Généré automatiquement si vide" style="flex:1;">
+              <button type="button" class="btn btn-ghost" id="genCodeBtn">Générer</button>
+            </div>
+          </div>
+          <div class="field"><label>Message personnalisé <span style="font-weight:400; color:var(--ink-faint);">(facultatif — jamais généré automatiquement)</span></label><textarea name="personalMessage" placeholder="Nous sommes heureux de vous compter parmi nous."></textarea></div>
+          <div style="display:flex; gap:12px;">
+            <button type="submit" class="btn btn-primary" id="guestSubmitBtn">CRÉER L'INVITATION</button>
+            <button type="button" class="btn btn-ghost" id="cancelEditBtn" style="display:none;">Annuler</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Liste des invités</h3>
+        <div class="table-toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="guestSearch" placeholder="Rechercher un invité…">
+          </div>
+          <select id="groupFilter" style="max-width:180px; padding:11px 14px; border:1px solid var(--line); border-radius:3px; background:var(--card); font-size:.85rem;">
+            <option value="">Tous les groupes</option>
+            <option>Famille</option><option>Amis</option><option>Collègues</option>
+            <option>VIP</option><option>Témoins</option><option>Enfants</option><option>Prestataires</option>
+          </select>
+        </div>
+        <div class="data-table">
+          <table>
+            <thead><tr><th>Invité</th><th>Groupe</th><th>Pers.</th><th>Code</th><th>Statut</th><th>Check-in</th><th></th></tr></thead>
+            <tbody id="guestTableBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="guestEmpty" style="display:none;">Aucun invité pour le moment. Ajoutez le premier ci-dessus.</div>
+      </div>
+    </section>
+
+    <!-- ================= CHECK-IN ================= -->
+    <section class="admin-panel" id="panel-checkin">
+      <div class="admin-head">
+        <div><h1>Historique check-in</h1><p>Toutes les arrivées enregistrées le jour du mariage.</p></div>
+      </div>
+      <div class="data-table">
+        <table>
+          <thead><tr><th>Invité</th><th>Personnes</th><th>Heure</th><th>Statut</th><th></th></tr></thead>
+          <tbody id="checkinHistoryBody"></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="checkinEmpty" style="display:none;">Aucune arrivée enregistrée pour l'instant.</div>
+    </section>
+
+    <!-- ================= PARAMÈTRES ================= -->
+    <section class="admin-panel" id="panel-settings">
+      <div class="admin-head">
+        <div><h1>Paramètres du mariage</h1><p>Ces informations sont communes à toutes les invitations.</p></div>
+      </div>
+
+      <form id="settingsForm">
+        <div class="card">
+          <h3>Le couple &amp; la date</h3>
+          <div class="field-row">
+            <div class="field"><label>Prénom 1</label><input type="text" name="groomName"></div>
+            <div class="field"><label>Prénom 2</label><input type="text" name="brideName"></div>
+          </div>
+          <div class="field"><label>Date et heure du mariage</label><input type="datetime-local" name="weddingDateISO"></div>
+          <div class="field-row-3">
+            <div class="field"><label>Ligne date 1</label><input type="text" name="dateLabelLine1" placeholder="SAMEDI"></div>
+            <div class="field"><label>Ligne date 2</label><input type="text" name="dateLabelLine2" placeholder="24 OCTOBRE"></div>
+            <div class="field"><label>Ligne date 3</label><input type="text" name="dateLabelLine3" placeholder="2026"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Ville</label><input type="text" name="locationCity" placeholder="PARIS"></div>
+            <div class="field"><label>Pays</label><input type="text" name="locationCountry" placeholder="FRANCE"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Lieu &amp; message d'accueil</h3>
+          <div class="field"><label>Nom du lieu</label><input type="text" name="venueName"></div>
+          <div class="field"><label>Adresse complète</label><input type="text" name="venueAddress"></div>
+          <div class="field"><label>Message d'accueil général</label><textarea name="generalGreeting"></textarea></div>
+          <div class="field"><label>Dress code</label><textarea name="dressCode"></textarea></div>
+          <div class="field"><label>Musique (URL d'un fichier audio, facultatif)</label><input type="text" name="musicUrl" placeholder="assets/music/theme.mp3"></div>
+        </div>
+
+        <div class="card">
+          <h3>Notre histoire</h3>
+          <div id="storyEditor"></div>
+          <button type="button" class="add-row-btn" id="addStoryRow">+ Ajouter une étape</button>
+        </div>
+
+        <div class="card">
+          <h3>Programme du jour</h3>
+          <div id="programEditor"></div>
+          <button type="button" class="add-row-btn" id="addProgramRow">+ Ajouter un moment</button>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Enregistrer les paramètres</button>
+      </form>
+    </section>
+
+  </div>
+</div>
+
+<div class="toast" id="adminToast"></div>
+
+<script src="js/database.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

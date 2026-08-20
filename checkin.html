@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>Check-in — Accueil des invités</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Spectral:ital,wght@0,400;0,500;0,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/animations.css">
+<link rel="stylesheet" href="css/checkin.css">
+</head>
+<body class="checkin-body">
+
+<div class="checkin-bg"></div>
+
+<div class="checkin-topbar">
+  <div class="eyebrow" style="justify-content:center;">Entrée de la soirée</div>
+  <h1>CHECK-IN — <em><span id="checkinCoupleNames">Ahmed &amp; Sarah</span></em></h1>
+</div>
+
+<main class="checkin-main">
+
+  <div class="checkin-stats-row">
+    <div class="checkin-stat glass-card">
+      <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 6 9 17l-5-5"/></svg>
+      <div class="n" id="checkinStatPresent">0</div><div class="l">Présents</div>
+    </div>
+    <div class="checkin-stat glass-card">
+      <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="18" cy="8" r="2.6"/><path d="M17 12.2a5.2 5.2 0 0 1 4.5 6.5"/></svg>
+      <div class="n" id="checkinStatTotal">0</div><div class="l">Confirmés</div>
+    </div>
+  </div>
+
+  <div class="result-banner" id="resultBanner">
+    <div class="result-icon" id="resultIcon"></div>
+    <h3 id="resultTitle"></h3>
+    <p id="resultSub"></p>
+    <button class="btn btn-primary" id="overrideBtn" style="display:none;">AUTORISER À NOUVEAU</button>
+  </div>
+
+  <div class="scan-video-wrap">
+    <video id="scanVideo" playsinline muted></video>
+    <div class="scan-frame-overlay" id="scanFrameOverlay">
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      <div class="scan-laser"></div>
+    </div>
+    <div class="scan-placeholder" id="scanPlaceholder">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM19 19h2v2h-2z"/></svg>
+      <span>Appuyez sur « Scanner un QR code » pour activer la caméra.</span>
+    </div>
+  </div>
+  <div class="scan-controls">
+    <button class="btn btn-primary btn-block" id="startScanBtn">SCANNER UN QR CODE</button>
+    <button class="btn btn-ghost btn-block" id="stopScanBtn" style="display:none;">Arrêter</button>
+  </div>
+
+  <button class="manual-toggle" id="manualToggle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="14" height="14"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    Pas de caméra ? Recherche manuelle
+  </button>
+  <div class="manual-block glass-card" id="manualBlock">
+    <div class="field">
+      <label for="manualSearch">Nom ou prénom</label>
+      <input type="text" id="manualSearch" placeholder="Rechercher un invité…">
+    </div>
+    <div id="manualResults"></div>
+  </div>
+
+  <div class="checkin-log-section glass-card">
+    <h3>Dernières entrées</h3>
+    <div id="checkinLog"></div>
+  </div>
+
+</main>
+
+<canvas id="scanCanvas" style="display:none;"></canvas>
+<div class="toast" id="checkinToast"></div>
+
+<script src="js/database.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/checkin.js"></script>
+</body>
+</html>
